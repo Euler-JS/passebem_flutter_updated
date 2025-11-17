@@ -217,22 +217,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         const SizedBox(height: 16),
                         
                         // Botão "Continuar sem login" (modo guest)
-                        GestureDetector(
-                          onTap: () => _navigateToAppAsGuest(),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Text(
-                              'Continuar sem login',
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                decoration: TextDecoration.underline,
-                                decorationColor: Colors.white.withOpacity(0.9),
-                              ),
-                            ),
-                          ),
-                        ),
+                        // GestureDetector(
+                        //   onTap: () => _navigateToAppAsGuest(),
+                        //   child: Container(
+                        //     padding: const EdgeInsets.symmetric(vertical: 12),
+                        //     child: Text(
+                        //       'Continuar sem login',
+                        //       style: TextStyle(
+                        //         color: Colors.white.withOpacity(0.9),
+                        //         fontSize: 14,
+                        //         fontWeight: FontWeight.w600,
+                        //         decoration: TextDecoration.underline,
+                        //         decorationColor: Colors.white.withOpacity(0.9),
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
