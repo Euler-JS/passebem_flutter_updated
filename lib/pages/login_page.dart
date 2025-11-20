@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:news_app/main_navigation.dart';
+import 'package:passebem/main_navigation.dart';
 import 'signup_page.dart';
 import '../services/auth_provider.dart';
 

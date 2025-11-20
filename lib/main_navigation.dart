@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:news_app/news_home_page.dart';
-import 'package:news_app/pages/chat_page.dart';
-import 'package:news_app/pages/curso_page.dart';
-import 'package:news_app/pages/qp_page.dart';
-import 'package:news_app/pages/perfil_page.dart';
+import 'package:passebem/news_home_page.dart';
+import 'package:passebem/pages/chat_page.dart';
+import 'package:passebem/pages/curso_page.dart';
+import 'package:passebem/pages/qp_page.dart';
+import 'package:passebem/pages/perfil_page.dart';
 
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});

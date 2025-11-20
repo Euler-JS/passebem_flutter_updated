@@ -1,4 +1,4 @@
-package com.example.news_app
+package mz.co.passebem2
 
 import io.flutter.embedding.android.FlutterActivity
 

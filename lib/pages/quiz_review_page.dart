@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:news_app/Model/tema_model.dart';
+import 'package:passebem/Model/tema_model.dart';
 
 class QuizReviewPage extends StatefulWidget {
   final TemaModel tema;

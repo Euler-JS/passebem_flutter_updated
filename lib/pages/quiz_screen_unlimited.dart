@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:http/http.dart' as http;
-import 'package:news_app/Model/tema_model.dart';
-import 'package:news_app/services/auth_service.dart';
-import 'package:news_app/pages/quiz_results_page.dart';
+import 'package:passebem/Model/tema_model.dart';
+import 'package:passebem/services/auth_service.dart';
+import 'package:passebem/pages/quiz_results_page.dart';
 
 class Questao {
   final String id;

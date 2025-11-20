@@ -1,23 +1,23 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:news_app/Model/news_model.dart';
-import 'package:news_app/Model/api_news_model.dart';
-import 'package:news_app/Model/user_model.dart';
-import 'package:news_app/Model/user_stats_model.dart';
-import 'package:news_app/Model/tema_model.dart';
-import 'package:news_app/pages/all_most_read_news_page.dart';
-import 'package:news_app/pages/all_recent_news_page.dart';
-import 'package:news_app/pages/subscription_plans.dart';
-import 'package:news_app/services/api_service.dart';
-import 'package:news_app/services/auth_service.dart';
-import 'package:news_app/services/user_stats_service.dart';
-import 'package:news_app/news_detail.dart';
-import 'package:news_app/pages/profile_page.dart';
-import 'package:news_app/pages/quiz_screen.dart';
-import 'package:news_app/pages/quiz_screen_unlimited.dart';
-import 'package:news_app/widgets/advertisement_slider.dart';
-import 'package:news_app/widgets/subscription_modal.dart';
+import 'package:passebem/Model/news_model.dart';
+import 'package:passebem/Model/api_news_model.dart';
+import 'package:passebem/Model/user_model.dart';
+import 'package:passebem/Model/user_stats_model.dart';
+import 'package:passebem/Model/tema_model.dart';
+import 'package:passebem/pages/all_most_read_news_page.dart';
+import 'package:passebem/pages/all_recent_news_page.dart';
+import 'package:passebem/pages/subscription_plans.dart';
+import 'package:passebem/services/api_service.dart';
+import 'package:passebem/services/auth_service.dart';
+import 'package:passebem/services/user_stats_service.dart';
+import 'package:passebem/news_detail.dart';
+import 'package:passebem/pages/profile_page.dart';
+import 'package:passebem/pages/quiz_screen.dart';
+import 'package:passebem/pages/quiz_screen_unlimited.dart';
+import 'package:passebem/widgets/advertisement_slider.dart';
+import 'package:passebem/widgets/subscription_modal.dart';
 
 // Classe helper para categorias
 class CategoryItem {
