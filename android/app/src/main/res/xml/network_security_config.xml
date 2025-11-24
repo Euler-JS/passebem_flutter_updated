@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Permitir cleartext (HTTP) para os domínios da API -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Domínios sslip.io -->
+        <domain includeSubdomains="true">sslip.io</domain>
+        <domain includeSubdomains="true">62.171.183.132.sslip.io</domain>
+        <domain includeSubdomains="true">mowosocw4sgwsk84kw4ks40c.62.171.183.132.sslip.io</domain>
+        <!-- IP direto como fallback -->
+        <domain includeSubdomains="false">62.171.183.132</domain>
+    </domain-config>
+    
+    <!-- Configuração padrão para outros domínios (HTTPS) -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

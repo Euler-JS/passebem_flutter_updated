@@ -178,6 +178,7 @@ class _CursoPageState extends State<CursoPage> {
   Widget _buildVideoCard(VideoAulaModel video) {
     return GestureDetector(
       onTap: () {
+        print(  video.videoUrl);
         Navigator.push(
           context,
           MaterialPageRoute(

@@ -102,6 +102,32 @@ signingConfigs {
 
 ## Solução de Problemas
 
+### Erro "Version code 1 has already been used"
+A Play Store não aceita o mesmo `versionCode` duas vezes. Sempre incremente a versão:
+```yaml
+# pubspec.yaml
+version: 1.0.1+2  # Formato: versionName+versionCode
+```
+O número após o `+` é o `versionCode` (deve ser maior que o anterior).
+
+### Erro de Conexão API em Produção
+Se o app não conecta à API após publicar (mas funciona em desenvolvimento):
+
+**Causa**: Android 9+ bloqueia tráfego HTTP por padrão em apps de produção.
+
+**Solução**: Network Security Config já está configurado em `android/app/src/main/res/xml/network_security_config.xml` para permitir conexões HTTP aos domínios da API.
+
+Verifique se o `AndroidManifest.xml` tem:
+```xml
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+```
+
+E no `<application>`:
+```xml
+android:networkSecurityConfig="@xml/network_security_config"
+```
+
 ### Erro de AGP Incompatível
 Se houver erro de versão do Android Gradle Plugin:
 - Verifique `android/settings.gradle` (deve ser AGP 8.2.1)
