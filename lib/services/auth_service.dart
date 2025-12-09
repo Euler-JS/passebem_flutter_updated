@@ -589,4 +589,122 @@ class AuthService {
       };
     }
   }
+
+  // ===== MÉTODO DE HISTÓRICO DE PAGAMENTOS =====
+
+  // Buscar histórico de pagamentos
+  static Future<List<dynamic>> getPaymentHistory() async {
+    try {
+      final user = await getStoredUser();
+      if (user == null || user.id.isEmpty) {
+        throw Exception('User not logged in');
+      }
+
+      final paymentHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'authorization': user.id, // Note: lowercase 'authorization' as per API spec
+      };
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/histypyments'),
+        headers: paymentHeaders,
+      );
+
+      print('Payment history response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        if (jsonData['status'] == '200 ok' && jsonData['value'] != null) {
+          return jsonData['value'] as List<dynamic>;
+        } else {
+          throw Exception('Invalid response format');
+        }
+      } else {
+        throw Exception('Failed to load payment history: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching payment history: $e');
+      throw Exception('Error fetching payment history: $e');
+    }
+  }
+
+  // ===== MÉTODO DE MATERIAIS DIDÁTICOS =====
+
+  // Buscar materiais didáticos por categoria
+  static Future<List<dynamic>> getMateriaisDidaticos(String categoria) async {
+    try {
+      final user = await getStoredUser();
+      if (user == null || user.id.isEmpty) {
+        throw Exception('User not logged in');
+      }
+
+      final materialHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': user.id,
+      };
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/appmaterial/$categoria'),
+        headers: materialHeaders,
+      );
+
+      print('Materiais didáticos response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        if (jsonData['message'] == 'Busca de Material realizada com sucesso!' && jsonData['value'] != null) {
+          return jsonData['value'] as List<dynamic>;
+        } else {
+          throw Exception('Invalid response format');
+        }
+      } else {
+        throw Exception('Failed to load materiais didáticos: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching materiais didáticos: $e');
+      throw Exception('Error fetching materiais didáticos: $e');
+    }
+  }
+
+  // Buscar todas as categorias de materiais didáticos
+  static Future<List<dynamic>> getCategoriasMateriais() async {
+    try {
+      final user = await getStoredUser();
+      if (user == null || user.id.isEmpty) {
+        throw Exception('User not logged in');
+      }
+
+      final materialHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': user.id,
+      };
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/appmaterial/categorias'),
+        headers: materialHeaders,
+      );
+
+      print('Categorias materiais response status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        // Ajuste conforme a resposta da API - assumindo que retorna uma lista de categorias
+        if (jsonData['value'] != null) {
+          return jsonData['value'] as List<dynamic>;
+        } else if (jsonData['categorias'] != null) {
+          return jsonData['categorias'] as List<dynamic>;
+        } else {
+          return jsonData as List<dynamic>;
+        }
+      } else {
+        throw Exception('Failed to load categorias: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching categorias materiais: $e');
+      throw Exception('Error fetching categorias materiais: $e');
+    }
+  }
 }

@@ -155,18 +155,46 @@ class _EditPerfilPageState extends State<EditPerfilPage> {
 }
 
 // Página de Material Didático
-class CategoriaDidaticaPage extends StatelessWidget {
+class CategoriaDidaticaPage extends StatefulWidget {
   const CategoriaDidaticaPage({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    final categorias = [
-      {'nome': 'A1', 'numero': 2},
-      {'nome': 'B', 'numero': 2},
-      {'nome': 'C1', 'numero': 2},
-      {'nome': 'C', 'numero': 2},
-    ];
+  State<CategoriaDidaticaPage> createState() => _CategoriaDidaticaPageState();
+}
 
+class _CategoriaDidaticaPageState extends State<CategoriaDidaticaPage> {
+  List<dynamic> categorias = [];
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCategorias();
+  }
+
+  Future<void> _loadCategorias() async {
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      final categoriasData = await AuthService.getCategoriasMateriais();
+      setState(() {
+        categorias = categoriasData;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Erro ao carregar categorias: $e';
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF0F4FD),
       appBar: AppBar(
@@ -177,55 +205,340 @@ class CategoriaDidaticaPage extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(20),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : errorMessage.isNotEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 100,
+                        color: Color(0xFF607D8B),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        errorMessage,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _loadCategorias,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFA000),
+                        ),
+                        child: const Text('Tentar Novamente'),
+                      ),
+                    ],
+                  ),
+                )
+              : categorias.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.category,
+                            size: 100,
+                            color: Color(0xFF607D8B),
+                          ),
+                          const SizedBox(height: 20),
+                          const Text(
+                            'Nenhuma categoria encontrada',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Text(
+                              'Não há categorias disponíveis no momento.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.all(20),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                      ),
+                      itemCount: categorias.length,
+                      itemBuilder: (context, index) {
+                        final categoria = categorias[index];
+                        return Card(
+                          elevation: 3,
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MateriaisDidaticosPage(
+                                    categoriaNome: categoria['nome'] ?? categoria['name'] ?? 'Categoria ${index + 1}',
+                                    categoriaId: categoria['id'] ?? categoria['_id'] ?? categoria['categoria'] ?? categoria.toString(),
+                                  ),
+                                ),
+                              );
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.book,
+                                  size: 60,
+                                  color: Color(0xFF607D8B),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  categoria['nome'] ?? categoria['name'] ?? 'Categoria ${index + 1}',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  'Materiais disponíveis',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+    );
+  }
+}
+
+// Página de Materiais Didáticos por Categoria
+class MateriaisDidaticosPage extends StatefulWidget {
+  final String categoriaNome;
+  final String categoriaId;
+
+  const MateriaisDidaticosPage({
+    Key? key,
+    required this.categoriaNome,
+    required this.categoriaId,
+  }) : super(key: key);
+
+  @override
+  State<MateriaisDidaticosPage> createState() => _MateriaisDidaticosPageState();
+}
+
+class _MateriaisDidaticosPageState extends State<MateriaisDidaticosPage> {
+  List<dynamic> materiais = [];
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMateriais();
+  }
+
+  Future<void> _loadMateriais() async {
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      final materiaisData = await AuthService.getMateriaisDidaticos(widget.categoriaId);
+      setState(() {
+        materiais = materiaisData;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Erro ao carregar materiais: $e';
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF0F4FD),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF607D8B),
+        title: Text(
+          'Materiais - Categoria ${widget.categoriaNome}',
+          style: const TextStyle(color: Colors.white),
         ),
-        itemCount: categorias.length,
-        itemBuilder: (context, index) {
-          final categoria = categorias[index];
-          return Card(
-            elevation: 3,
-            child: InkWell(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Categoria ${categoria['nome']} selecionada'),
-                  ),
-                );
-              },
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.book,
-                    size: 60,
-                    color: Color(0xFF607D8B),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Categoria ${categoria['nome']}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    '${categoria['numero']} materiais',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : errorMessage.isNotEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 100,
+                        color: Color(0xFF607D8B),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        errorMessage,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _loadMateriais,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFA000),
+                        ),
+                        child: const Text('Tentar Novamente'),
+                      ),
+                    ],
+                  ),
+                )
+              : materiais.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.library_books,
+                            size: 100,
+                            color: Color(0xFF607D8B),
+                          ),
+                          const SizedBox(height: 20),
+                          const Text(
+                            'Nenhum material encontrado',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Text(
+                              'Não há materiais disponíveis para a categoria ${widget.categoriaNome}.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(20),
+                      itemCount: materiais.length,
+                      itemBuilder: (context, index) {
+                        final material = materiais[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          elevation: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                // Imagem do material
+                                Container(
+                                  width: 80,
+                                  height: 80,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[300],
+                                    borderRadius: BorderRadius.circular(8),
+                                    image: material['imagem'] != null
+                                        ? DecorationImage(
+                                            image: NetworkImage(material['imagem']),
+                                            fit: BoxFit.cover,
+                                          )
+                                        : null,
+                                  ),
+                                  child: material['imagem'] == null
+                                      ? const Icon(
+                                          Icons.book,
+                                          size: 40,
+                                          color: Color(0xFF607D8B),
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(width: 16),
+                                // Informações do material
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        material['name'] ?? 'Material',
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF607D8B),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${material['pages'] ?? 0} páginas',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.grey[600],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      if (material['modulos'] != null && (material['modulos'] as List).isNotEmpty)
+                                        Text(
+                                          'Módulos: ${(material['modulos'] as List).join(', ')}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey[500],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                // Botão de ação
+                                IconButton(
+                                  onPressed: () {
+                                    // Implementar visualização/download do material
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Abrindo ${material['name']}'),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(
+                                    Icons.visibility,
+                                    color: Color(0xFFFFA000),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
     );
   }
 }
@@ -283,8 +596,43 @@ class HistoricoAcademicoPage extends StatelessWidget {
 }
 
 // Página de Histórico de Compras
-class HistoricoComprasPage extends StatelessWidget {
+class HistoricoComprasPage extends StatefulWidget {
   const HistoricoComprasPage({Key? key}) : super(key: key);
+
+  @override
+  State<HistoricoComprasPage> createState() => _HistoricoComprasPageState();
+}
+
+class _HistoricoComprasPageState extends State<HistoricoComprasPage> {
+  List<dynamic> payments = [];
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentHistory();
+  }
+
+  Future<void> _loadPaymentHistory() async {
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      final paymentData = await AuthService.getPaymentHistory();
+      setState(() {
+        payments = paymentData;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Erro ao carregar histórico: $e';
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -298,39 +646,158 @@ class HistoricoComprasPage extends StatelessWidget {
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.shopping_bag,
-              size: 100,
-              color: Color(0xFF607D8B),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Histórico de Compras',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                'Aqui você verá o histórico de todas as suas compras e transações.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : errorMessage.isNotEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 100,
+                        color: Color(0xFF607D8B),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        errorMessage,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: _loadPaymentHistory,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFFFA000),
+                        ),
+                        child: const Text('Tentar Novamente'),
+                      ),
+                    ],
+                  ),
+                )
+              : payments.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.shopping_bag,
+                            size: 100,
+                            color: Color(0xFF607D8B),
+                          ),
+                          const SizedBox(height: 20),
+                          const Text(
+                            'Nenhuma compra encontrada',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Text(
+                              'Você ainda não fez nenhuma compra.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(20),
+                      itemCount: payments.length,
+                      itemBuilder: (context, index) {
+                        final payment = payments[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          elevation: 3,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      payment['pacote'] ?? 'Pacote',
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF607D8B),
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: payment['status'] == true
+                                            ? Colors.green
+                                            : Colors.red,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        payment['status'] == true ? 'Pago' : 'Pendente',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Valor: ${payment['valor']} MT',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Transação: ${payment['transactionreference']}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Data: ${_formatDate(payment['inscricao'])}',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
     );
+  }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null) return 'Data não disponível';
+    try {
+      final date = DateTime.parse(dateString);
+      return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return dateString;
+    }
   }
 }
 
