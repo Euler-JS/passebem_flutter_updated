@@ -2,10 +2,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:passebem/Model/api_news_model.dart';
+import 'package:passebem/Model/advertisement_model.dart';
 import 'auth_service.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://tsevelenews.tsevele.co.mz/api';
+  static const String baseUrl = 'http://mowosocw4sgwsk84kw4ks40c.62.171.183.132.sslip.io';
   
   // Headers padrão
   static Map<String, String> get headers => {
@@ -265,6 +266,29 @@ static Future<List<ApiNewsModel>> getAllNewsSimple({int page = 1, int perPage = 
       }
     } catch (e) {
       throw Exception('Error fetching recent news: $e');
+    }
+  }
+  
+  // Buscar anúncios (pega apenas os primeiros 5)
+  static Future<List<AdvertisementModel>> getAdvertisements() async {
+    try {
+      final authHeaders = await getAuthHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/anucios'),
+        headers: authHeaders,
+      );
+      
+      if (response.statusCode == 200) {
+        final List<dynamic> adsData = json.decode(response.body);
+        // Pega apenas os primeiros 5 anúncios
+        final limitedAds = adsData.take(5).toList();
+        return limitedAds.map((item) => AdvertisementModel.fromJson(item)).toList();
+      } else {
+        throw Exception('Failed to load advertisements: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching advertisements: $e');
+      return []; // Retorna lista vazia em caso de erro
     }
   }
 }

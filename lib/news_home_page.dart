@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:passebem/Model/news_model.dart';
 import 'package:passebem/Model/api_news_model.dart';
+import 'package:passebem/Model/advertisement_model.dart';
 import 'package:passebem/Model/user_model.dart';
 import 'package:passebem/Model/user_stats_model.dart';
 import 'package:passebem/Model/tema_model.dart';
@@ -50,11 +51,13 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
   List<ApiNewsModel> recentNews = [];
   List<ApiNewsModel> mostReadNews = [];
   List<CategoryModel> categories = [];
+  List<AdvertisementModel> advertisements = [];
   bool isLoadingFeatured = true;
   bool isLoadingNews = true;
   bool isLoadingRecent = true;
   bool isLoadingMostRead = true;
   bool isLoadingCategories = true;
+  bool isLoadingAdvertisements = true;
   String? errorMessage;
   String? errorMostRead;
   
@@ -113,6 +116,7 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
     _loadAllNews();
     _loadRecentNews();
     _loadMostReadNews();
+    _loadAdvertisements();
     _loadUserData();
     _loadTemas();
     
@@ -240,6 +244,25 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
         errorMostRead = e.toString();
       });
       print('Erro ao carregar notícias mais lidas: $e');
+    }
+  }
+
+  Future<void> _loadAdvertisements() async {
+    try {
+      setState(() {
+        isLoadingAdvertisements = true;
+      });
+      
+      final ads = await ApiService.getAdvertisements();
+      setState(() {
+        advertisements = ads;
+        isLoadingAdvertisements = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoadingAdvertisements = false;
+      });
+      print('Erro ao carregar anúncios: $e');
     }
   }
 
@@ -1048,6 +1071,7 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
       _loadAllNews(),
       _loadRecentNews(),
       _loadMostReadNews(),
+      _loadAdvertisements(),
     ]);
     
     // Recarregar também dados do usuário
@@ -1134,7 +1158,12 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
 
   // Seção do slider de publicidade
   Widget buildAdvertisementSlider() {
-    return const AdvertisementSlider();
+    // Converte os anúncios da API para o formato esperado pelo AdvertisementSlider
+    final adsForSlider = advertisements.map((ad) => ad.toSliderFormat()).toList();
+    
+    return AdvertisementSlider(
+      publicidades: adsForSlider.isNotEmpty ? adsForSlider : null,
+    );
   }
 
   // Info compacta de passes restantes
