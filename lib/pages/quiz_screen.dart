@@ -541,8 +541,11 @@ class _QuizScreenState extends State<QuizScreen> {
                               const SizedBox(height: 24),
                               
                               // Opções de resposta
-                              ...questoes[currentQuestion].options.map((opcao) {
+                              ...questoes[currentQuestion].options.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final opcao = entry.value;
                                 final isSelected = selectedOption == opcao;
+                                final optionLetter = String.fromCharCode(65 + index); // A, B, C, D
                                 
                                 return GestureDetector(
                                   onTap: () {
@@ -551,44 +554,59 @@ class _QuizScreenState extends State<QuizScreen> {
                                     });
                                   },
                                   child: Container(
-                                    margin: const EdgeInsets.only(bottom: 16),
+                                    margin: const EdgeInsets.only(bottom: 12),
                                     padding: const EdgeInsets.all(16),
                                     decoration: BoxDecoration(
                                       color: isSelected
-                                          ? const Color(0xFFffc107).withOpacity(0.2)
+                                          ? const Color(0xFFffc107).withOpacity(0.1)
                                           : Colors.white,
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                         color: isSelected
                                             ? const Color(0xFFffc107)
-                                            : Colors.transparent,
-                                        width: 2,
+                                            : Colors.grey[300]!,
+                                        width: isSelected ? 2 : 1,
                                       ),
                                       boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.1),
-                                          blurRadius: 4,
-                                          offset: const Offset(0, 2),
-                                        ),
+                                        if (isSelected)
+                                          BoxShadow(
+                                            color: const Color(0xFFffc107).withOpacity(0.2),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
                                       ],
                                     ),
                                     child: Row(
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            opcao,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              color: Color(0xFF212121),
+                                        Container(
+                                          width: 40,
+                                          height: 40,
+                                          decoration: BoxDecoration(
+                                            color: isSelected ? const Color(0xFFffc107) : Colors.grey[200],
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              optionLetter,
+                                              style: TextStyle(
+                                                color: isSelected ? Colors.white : Colors.grey[700],
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 16,
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        if (isSelected)
-                                          const Icon(
-                                            Icons.check_circle,
-                                            color: Color(0xFFffc107),
-                                            size: 24,
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: Text(
+                                            opcao,
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: isSelected ? const Color(0xFFffc107) : const Color(0xFF212121),
+                                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                                            ),
                                           ),
+                                        ),
                                       ],
                                     ),
                                   ),
