@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/api_service.dart';
 import '../Model/user_model.dart';
+import '../Model/material_model.dart';
+import 'pdf_viewer_page.dart';
 
 class EditPerfilPage extends StatefulWidget {
   const EditPerfilPage({Key? key}) : super(key: key);
@@ -163,34 +166,46 @@ class CategoriaDidaticaPage extends StatefulWidget {
 }
 
 class _CategoriaDidaticaPageState extends State<CategoriaDidaticaPage> {
-  List<dynamic> categorias = [];
+  List<MaterialModel> materials = [];
   bool isLoading = true;
   String errorMessage = '';
 
   @override
   void initState() {
     super.initState();
-    _loadCategorias();
+    _loadMaterials();
   }
 
-  Future<void> _loadCategorias() async {
+  Future<void> _loadMaterials() async {
     try {
       setState(() {
         isLoading = true;
         errorMessage = '';
       });
 
-      final categoriasData = await AuthService.getCategoriasMateriais();
+      final materialsData = await ApiService.getMaterials();
       setState(() {
-        categorias = categoriasData;
+        materials = materialsData;
         isLoading = false;
       });
     } catch (e) {
       setState(() {
-        errorMessage = 'Erro ao carregar categorias: $e';
+        errorMessage = 'Erro ao carregar materiais: $e';
         isLoading = false;
       });
     }
+  }
+
+  Future<void> _openMaterial(MaterialModel material) async {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PdfViewerPage(
+          pdfUrl: material.link,
+          title: material.name,
+        ),
+      ),
+    );
   }
 
   @override
@@ -228,7 +243,7 @@ class _CategoriaDidaticaPageState extends State<CategoriaDidaticaPage> {
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton(
-                        onPressed: _loadCategorias,
+                        onPressed: _loadMaterials,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFFA000),
                         ),
@@ -237,7 +252,7 @@ class _CategoriaDidaticaPageState extends State<CategoriaDidaticaPage> {
                     ],
                   ),
                 )
-              : categorias.isEmpty
+              : materials.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -270,270 +285,99 @@ class _CategoriaDidaticaPageState extends State<CategoriaDidaticaPage> {
                         ],
                       ),
                     )
-                  : GridView.builder(
-                      padding: const EdgeInsets.all(20),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                      ),
-                      itemCount: categorias.length,
-                      itemBuilder: (context, index) {
-                        final categoria = categorias[index];
-                        return Card(
-                          elevation: 3,
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => MateriaisDidaticosPage(
-                                    categoriaNome: categoria['nome'] ?? categoria['name'] ?? 'Categoria ${index + 1}',
-                                    categoriaId: categoria['id'] ?? categoria['_id'] ?? categoria['categoria'] ?? categoria.toString(),
-                                  ),
-                                ),
-                              );
-                            },
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.book,
-                                  size: 60,
-                                  color: Color(0xFF607D8B),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  categoria['nome'] ?? categoria['name'] ?? 'Categoria ${index + 1}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  'Materiais disponíveis',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-    );
-  }
-}
-
-// Página de Materiais Didáticos por Categoria
-class MateriaisDidaticosPage extends StatefulWidget {
-  final String categoriaNome;
-  final String categoriaId;
-
-  const MateriaisDidaticosPage({
-    Key? key,
-    required this.categoriaNome,
-    required this.categoriaId,
-  }) : super(key: key);
-
-  @override
-  State<MateriaisDidaticosPage> createState() => _MateriaisDidaticosPageState();
-}
-
-class _MateriaisDidaticosPageState extends State<MateriaisDidaticosPage> {
-  List<dynamic> materiais = [];
-  bool isLoading = true;
-  String errorMessage = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMateriais();
-  }
-
-  Future<void> _loadMateriais() async {
-    try {
-      setState(() {
-        isLoading = true;
-        errorMessage = '';
-      });
-
-      final materiaisData = await AuthService.getMateriaisDidaticos(widget.categoriaId);
-      setState(() {
-        materiais = materiaisData;
-        isLoading = false;
-      });
-    } catch (e) {
-      setState(() {
-        errorMessage = 'Erro ao carregar materiais: $e';
-        isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF0F4FD),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF607D8B),
-        title: Text(
-          'Materiais - Categoria ${widget.categoriaNome}',
-          style: const TextStyle(color: Colors.white),
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : errorMessage.isNotEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 100,
-                        color: Color(0xFF607D8B),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        errorMessage,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      ElevatedButton(
-                        onPressed: _loadMateriais,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFA000),
-                        ),
-                        child: const Text('Tentar Novamente'),
-                      ),
-                    ],
-                  ),
-                )
-              : materiais.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.library_books,
-                            size: 100,
-                            color: Color(0xFF607D8B),
-                          ),
-                          const SizedBox(height: 20),
-                          const Text(
-                            'Nenhum material encontrado',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Text(
-                              'Não há materiais disponíveis para a categoria ${widget.categoriaNome}.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
                   : ListView.builder(
                       padding: const EdgeInsets.all(20),
-                      itemCount: materiais.length,
+                      itemCount: materials.length,
                       itemBuilder: (context, index) {
-                        final material = materiais[index];
+                        final material = materials[index];
                         return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
                           elevation: 3,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
-                              children: [
-                                // Imagem do material
-                                Container(
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(8),
-                                    image: material['imagem'] != null
-                                        ? DecorationImage(
-                                            image: NetworkImage(material['imagem']),
-                                            fit: BoxFit.cover,
-                                          )
-                                        : null,
+                          margin: const EdgeInsets.only(bottom: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: InkWell(
+                            onTap: () => _openMaterial(material),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 60,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF607D8B).withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.picture_as_pdf,
+                                      size: 40,
+                                      color: Color(0xFF607D8B),
+                                    ),
                                   ),
-                                  child: material['imagem'] == null
-                                      ? const Icon(
-                                          Icons.book,
-                                          size: 40,
-                                          color: Color(0xFF607D8B),
-                                        )
-                                      : null,
-                                ),
-                                const SizedBox(width: 16),
-                                // Informações do material
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        material['name'] ?? 'Material',
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF607D8B),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '${material['pages'] ?? 0} páginas',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.grey[600],
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      if (material['modulos'] != null && (material['modulos'] as List).isNotEmpty)
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          'Módulos: ${(material['modulos'] as List).join(', ')}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.grey[500],
+                                          material.name,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF212121),
                                           ),
                                         ),
-                                    ],
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.pages,
+                                              size: 16,
+                                              color: Colors.grey,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              '${material.pages} páginas',
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        if (material.categoria.isNotEmpty) ...[
+                                          const SizedBox(height: 4),
+                                          Wrap(
+                                            spacing: 4,
+                                            children: material.categoria.map((cat) {
+                                              return Chip(
+                                                label: Text(
+                                                  cat,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                                backgroundColor: const Color(0xFF607D8B),
+                                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                // Botão de ação
-                                IconButton(
-                                  onPressed: () {
-                                    // Implementar visualização/download do material
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Abrindo ${material['name']}'),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.visibility,
-                                    color: Color(0xFFFFA000),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Color(0xFF607D8B),
+                                    size: 20,
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         );

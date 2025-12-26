@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:passebem/Model/api_news_model.dart';
 import 'package:passebem/Model/advertisement_model.dart';
+import 'package:passebem/Model/material_model.dart';
 import 'auth_service.dart';
 
 class ApiService {
@@ -289,6 +290,28 @@ static Future<List<ApiNewsModel>> getAllNewsSimple({int page = 1, int perPage = 
     } catch (e) {
       print('Error fetching advertisements: $e');
       return []; // Retorna lista vazia em caso de erro
+    }
+  }
+  
+  // Buscar material didático
+  static Future<List<MaterialModel>> getMaterials() async {
+    try {
+      final authHeaders = await getAuthHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl/material'),
+        headers: authHeaders,
+      );
+      
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+        final materialResponse = MaterialResponse.fromJson(jsonData);
+        return materialResponse.materials;
+      } else {
+        throw Exception('Failed to load materials: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching materials: $e');
+      throw Exception('Error fetching materials: $e');
     }
   }
 }
