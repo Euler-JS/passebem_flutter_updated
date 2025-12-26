@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
 import 'package:passebem/Model/tema_model.dart';
+import 'package:passebem/Model/advertisement_model.dart';
 import 'package:passebem/pages/quiz_review_page.dart';
 import 'package:passebem/pages/quiz_screen.dart';
+import 'package:passebem/services/api_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class QuizResultsPage extends StatelessWidget {
+class QuizResultsPage extends StatefulWidget {
   final TemaModel tema;
   final String tipo;
   final int pontuacao;
@@ -18,6 +22,239 @@ class QuizResultsPage extends StatelessWidget {
     required this.totalPerguntas,
     required this.respostas,
   });
+
+  @override
+  State<QuizResultsPage> createState() => _QuizResultsPageState();
+}
+
+class _QuizResultsPageState extends State<QuizResultsPage> {
+  AdvertisementModel? randomAd;
+  bool isLoadingAd = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRandomAdvertisement();
+  }
+
+  Future<void> _loadRandomAdvertisement() async {
+    setState(() {
+      isLoadingAd = true;
+    });
+
+    try {
+      final ads = await ApiService.getAdvertisements();
+      if (ads.isNotEmpty) {
+        // Seleciona um anúncio aleatório
+        final random = Random();
+        final randomIndex = random.nextInt(ads.length);
+        setState(() {
+          randomAd = ads[randomIndex];
+          isLoadingAd = false;
+        });
+
+        // Mostra o modal do anúncio após um pequeno delay
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted && randomAd != null) {
+            _showAdvertisementModal();
+          }
+        });
+      } else {
+        setState(() {
+          isLoadingAd = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        isLoadingAd = false;
+      });
+      print('Erro ao carregar anúncio: $e');
+    }
+  }
+
+  void _showAdvertisementModal() {
+    if (randomAd == null) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Imagem do anúncio
+              GestureDetector(
+                onTap: () {
+                  _openAdvertisementLink(randomAd!.link);
+                },
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                  child: Stack(
+                    children: [
+                      Image.network(
+                        randomAd!.imagemUrl,
+                        height: 250,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            height: 250,
+                            color: const Color(0xFF4A90E2),
+                            child: const Center(
+                              child: Icon(
+                                Icons.image,
+                                size: 64,
+                                color: Colors.white54,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      // Badge "Anúncio"
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.7),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Text(
+                            'Anúncio',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              
+              // Conteúdo do anúncio
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      randomAd!.nome,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF212121),
+                      ),
+                    ),
+                    if (randomAd!.contacto.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.phone,
+                            size: 16,
+                            color: Color(0xFF757575),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            randomAd!.contacto,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF757575),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    
+                    // Botões
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF607d8b),
+                              side: const BorderSide(
+                                color: Color(0xFF607d8b),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Fechar'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              _openAdvertisementLink(randomAd!.link);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFffc107),
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text(
+                              'Saber Mais',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openAdvertisementLink(String link) async {
+    // Adiciona protocolo se não tiver
+    String url = link;
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://$url';
+    }
+
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Não foi possível abrir o link'),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +325,7 @@ class QuizResultsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      '$pontuacao/$totalPerguntas',
+                      '${widget.pontuacao}/${widget.totalPerguntas}',
                       style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
@@ -140,9 +377,9 @@ class QuizResultsPage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => QuizReviewPage(
-                            tema: tema,
-                            tipo: tipo,
-                            respostas: respostas,
+                            tema: widget.tema,
+                            tipo: widget.tipo,
+                            respostas: widget.respostas,
                           ),
                         ),
                       );
@@ -170,8 +407,8 @@ class QuizResultsPage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) => QuizScreen(
-                            tema: tema,
-                            tipo: tipo,
+                            tema: widget.tema,
+                            tipo: widget.tipo,
                           ),
                         ),
                       );
