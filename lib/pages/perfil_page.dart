@@ -182,19 +182,19 @@ class _PerfilPageState extends State<PerfilPage> {
                         );
                       },
                     ),
-                    SizedBox(height: height * 0.01),
-                    _buildMenuItem(
-                      icon: Icons.history,
-                      label: 'Histórico Académico',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const HistoricoAcademicoPage(),
-                          ),
-                        );
-                      },
-                    ),
+                    // SizedBox(height: height * 0.01),
+                    // _buildMenuItem(
+                    //   icon: Icons.history,
+                    //   label: 'Histórico Académico',
+                    //   onTap: () {
+                    //     Navigator.push(
+                    //       context,
+                    //       MaterialPageRoute(
+                    //         builder: (context) => const HistoricoAcademicoPage(),
+                    //       ),
+                    //     );
+                    //   },
+                    // ),
                     SizedBox(height: height * 0.01),
                     _buildMenuItem(
                       icon: Icons.history,
