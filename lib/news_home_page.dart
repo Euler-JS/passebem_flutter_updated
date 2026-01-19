@@ -495,7 +495,7 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
                   children: [
                     // Teste Geral
                     _buildStudyOptionCard(
-                      title: 'Teste Geral (Teoria Comum)',
+                      title: 'Teoria Comum  (Teoria Comum)',
                       subtitle: 'Prepare-se melhor para o exame',
                       icon: Icons.stop,
                       progress: 0,
@@ -1339,7 +1339,7 @@ class _NewsHomePageState extends State<NewsHomePage> with TickerProviderStateMix
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Teste Geral',
+                          'Teoria Comum ',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
